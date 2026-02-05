@@ -9,7 +9,10 @@ from typing import List, Dict
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
-from backend.database.models import GPSRecord, EnvironmentalData, MovementPrediction
+from database.models import GPSRecord, EnvironmentalData, MovementPrediction
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from data_pipeline.gps_integration.gps_processor import GPSProcessor
 
 class MentalHealthPredictor:

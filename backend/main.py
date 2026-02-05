@@ -2,6 +2,14 @@
 FastAPI Backend for GPS-Based Mental Health Prediction System
 """
 
+import sys
+import os
+
+# Add parent directory to Python path to find data_pipeline module
+parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if parent_dir not in sys.path:
+    sys.path.insert(0, parent_dir)
+
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -36,7 +44,7 @@ app.add_middleware(
 async def startup_event():
     """Initialize database on startup"""
     init_db()
-    print("✓ Database initialized")
+    print("[OK] Database initialized")
 
 # Health check endpoint
 @app.get("/")
@@ -64,4 +72,11 @@ app.include_router(prediction_router, prefix="/api/prediction", tags=["Predictio
 app.include_router(environmental_router, prefix="/api/environmental", tags=["Environmental"])
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    # Disable reload to avoid Windows permission issues
+    # Use port 8001 to avoid conflicts
+    print("="*50)
+    print("Starting GPS Mental Health API Server")
+    print("API will be available at: http://localhost:8001")
+    print("API Documentation: http://localhost:8001/docs")
+    print("="*50)
+    uvicorn.run("main:app", host="127.0.0.1", port=8001, reload=False)

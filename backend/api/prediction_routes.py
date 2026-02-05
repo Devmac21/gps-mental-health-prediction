@@ -8,10 +8,10 @@ from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime, timedelta
 
-from backend.database.db_setup import get_db
-from backend.database.models import GPSRecord, MovementPrediction, MentalHealthScore
-from backend.models.movement_classifier import MovementClassifier
-from backend.models.mental_health_predictor import MentalHealthPredictor
+from database.db_setup import get_db
+from database.models import GPSRecord, MovementPrediction, MentalHealthScore
+from models.movement_classifier import MovementClassifier
+from models.mental_health_predictor import MentalHealthPredictor
 
 router = APIRouter()
 movement_classifier = MovementClassifier()

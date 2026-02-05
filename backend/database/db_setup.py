@@ -5,7 +5,7 @@ Database setup and initialization
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from backend.config import settings
+from config import settings
 
 # Create database engine
 engine = create_engine(
@@ -21,7 +21,7 @@ Base = declarative_base()
 
 def init_db():
     """Initialize database tables"""
-    from backend.database.models import GPSRecord, EnvironmentalData, MovementPrediction, MentalHealthScore
+    from database.models import GPSRecord, EnvironmentalData, MovementPrediction, MentalHealthScore
     Base.metadata.create_all(bind=engine)
 
 def get_db():

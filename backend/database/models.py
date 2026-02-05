@@ -5,7 +5,7 @@ Database models for the application
 from sqlalchemy import Column, Integer, Float, String, DateTime, ForeignKey, Text, Boolean
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from backend.database.db_setup import Base
+from database.db_setup import Base
 
 class GPSRecord(Base):
     """GPS location record"""

@@ -8,8 +8,11 @@ from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
 
-from backend.database.db_setup import get_db
-from backend.database.models import EnvironmentalData, GPSRecord
+from database.db_setup import get_db
+from database.models import EnvironmentalData, GPSRecord
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from data_pipeline.environmental.weather_api import WeatherAPI
 from data_pipeline.environmental.air_quality_api import AirQualityAPI
 

@@ -7,12 +7,18 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
-import pandas as pd
 import io
+import csv
 
-from backend.database.db_setup import get_db
-from backend.database.models import GPSRecord
-from backend.utils.gps_processor import GPSProcessor
+try:
+    import pandas as pd
+    PANDAS_AVAILABLE = True
+except ImportError:
+    PANDAS_AVAILABLE = False
+
+from database.db_setup import get_db
+from database.models import GPSRecord
+from utils.gps_processor import GPSProcessor
 
 router = APIRouter()
 gps_processor = GPSProcessor()
@@ -52,11 +58,13 @@ async def upload_gps_data(
     """
     try:
         contents = await file.read()
-        df = pd.read_csv(io.StringIO(contents.decode('utf-8')))
+        csv_data = contents.decode('utf-8')
+        csv_reader = csv.DictReader(io.StringIO(csv_data))
         
         # Validate required columns
         required_cols = ['timestamp', 'latitude', 'longitude']
-        if not all(col in df.columns for col in required_cols):
+        fieldnames = csv_reader.fieldnames or []
+        if not all(col in fieldnames for col in required_cols):
             raise HTTPException(
                 status_code=400,
                 detail=f"CSV must contain columns: {required_cols}"
@@ -64,21 +72,21 @@ async def upload_gps_data(
         
         # Process and store GPS records
         records_created = 0
-        for _, row in df.iterrows():
+        for row in csv_reader:
             gps_record = GPSRecord(
                 user_id=user_id,
-                timestamp=pd.to_datetime(row['timestamp']),
-                latitude=row['latitude'],
-                longitude=row['longitude'],
-                altitude=row.get('altitude'),
-                accuracy=row.get('accuracy'),
-                speed=row.get('speed'),
-                bearing=row.get('bearing')
+                timestamp=datetime.fromisoformat(row['timestamp'].replace('Z', '+00:00')),
+                latitude=float(row['latitude']),
+                longitude=float(row['longitude']),
+                altitude=float(row.get('altitude', 0)) if row.get('altitude') else None,
+                accuracy=float(row.get('accuracy', 0)) if row.get('accuracy') else None,
+                speed=float(row.get('speed', 0)) if row.get('speed') else None,
+                bearing=float(row.get('bearing', 0)) if row.get('bearing') else None
             )
             
             # Calculate derived features
             gps_record.place_category = gps_processor.classify_place(
-                row['latitude'], row['longitude']
+                gps_record.latitude, gps_record.longitude
             )
             
             db.add(gps_record)
